@@ -1,10 +1,15 @@
 """Pytest fixtures for SwarnaSetu backend tests (all files kept on E: drive)."""
 
 import os
+import sys
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+
+BACKEND_DIR = str(Path(__file__).resolve().parent.parent)
+if BACKEND_DIR not in sys.path:
+    sys.path.insert(0, BACKEND_DIR)
 
 
 @pytest.fixture()
