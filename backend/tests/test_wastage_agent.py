@@ -27,3 +27,4 @@ def test_wastage_agent_flags_drift_missed_by_fixed_rule(client):
     data_ok = resp_ok.json()
     assert data_ok["flagged"] is False
     assert data_ok["rule_baseline_flagged"] is False
+

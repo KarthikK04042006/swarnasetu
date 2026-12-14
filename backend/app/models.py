@@ -139,3 +139,4 @@ def install_append_only_triggers(target_engine: Engine) -> None:
                 "END;"
             )
         )
+

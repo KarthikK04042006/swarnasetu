@@ -217,3 +217,4 @@ def verify_ledger_chain(db: Session) -> VerifyResponse:
         expected_prev = entry.hash
 
     return VerifyResponse(valid=True, broken_at_entry_id=None)
+

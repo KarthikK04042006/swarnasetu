@@ -31,3 +31,4 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         resp = test_client.post("/api/demo/seed")
         assert resp.status_code == 200
         yield test_client, db_file
+

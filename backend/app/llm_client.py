@@ -42,3 +42,4 @@ def call_anthropic(
         return result or None
     except Exception:
         return None
+

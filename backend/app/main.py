@@ -38,9 +38,12 @@ from app.schemas import (
     SeedResponse,
     SettlementOut,
     VerifyResponse,
+    VoiceParseRequest,
+    VoiceParseResponse,
     WastageAnalysisOut,
 )
 from app.seed import seed_database
+from app.voice_parser import parse_voice_transcript
 
 
 @asynccontextmanager
@@ -234,6 +237,19 @@ def dispute_entry(
 @api.get("/ledger/verify", response_model=VerifyResponse)
 def verify_ledger(db: Session = Depends(get_db)) -> VerifyResponse:
     return verify_ledger_chain(db)
+
+
+@api.post("/voice/parse", response_model=VoiceParseResponse)
+def voice_parse(
+    payload: VoiceParseRequest,
+    db: Session = Depends(get_db),
+) -> VoiceParseResponse:
+    return parse_voice_transcript(
+        db,
+        transcript=payload.transcript,
+        language=payload.language,
+        karigar_id=payload.karigar_id,
+    )
 
 
 @api.get("/agents/wastage", response_model=WastageAnalysisOut)

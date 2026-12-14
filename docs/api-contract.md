@@ -48,3 +48,4 @@ All demo data is **SIMULATED** and must be labelled so in the UI and API (`"is_s
 
 ## Errors
 `{error: string, detail?: string}` with proper HTTP status codes.
+

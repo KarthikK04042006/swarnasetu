@@ -39,3 +39,4 @@ def compute_entry_hash(prev_hash: str, entry_fields: dict[str, Any]) -> str:
     """Compute SHA-256 hex digest of prev_hash + canonical JSON of entry fields."""
     raw = prev_hash + canonical_entry_payload(entry_fields)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+

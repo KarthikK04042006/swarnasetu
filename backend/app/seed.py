@@ -286,3 +286,4 @@ def seed_database(db: Session) -> None:
             )
 
     db.commit()
+

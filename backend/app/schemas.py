@@ -201,3 +201,4 @@ class SeedResponse(BaseModel):
 class ErrorResponse(BaseModel):
     error: str
     detail: Optional[str] = None
+

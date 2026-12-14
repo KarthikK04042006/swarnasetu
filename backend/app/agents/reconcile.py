@@ -181,3 +181,4 @@ def approve_settlement(db: Session, settlement_id: str, party: str) -> Settlemen
     db.commit()
     db.refresh(settlement)
     return _to_settlement_out(settlement)
+

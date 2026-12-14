@@ -23,3 +23,4 @@ def test_delivery_risk_distinguishes_high_and_low_risk_orders(client):
     assert 0.0 <= low["risk_score"] < 0.35
     assert low["days_to_due"] == 11
     assert low["risk_score"] < high["risk_score"]
+

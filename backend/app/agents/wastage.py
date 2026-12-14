@@ -132,3 +132,4 @@ def analyze_wastage(db: Session, karigar_id: str) -> WastageAnalysisOut:
         explanation=explanation,
         confidence=round(confidence, 2),
     )
+

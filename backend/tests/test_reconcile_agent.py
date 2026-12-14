@@ -39,3 +39,4 @@ def test_dispute_reconciliation_and_dual_approval(client):
     assert app2.status_code == 200
     assert app2.json()["status"] == "SETTLED"
     assert app2.json()["approvals"] == {"jeweller": True, "karigar": True}
+
