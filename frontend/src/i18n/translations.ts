@@ -61,6 +61,9 @@ export interface KarigarTranslations {
   consentDescription: string;
   consentShared: string;
   consentPrivate: string;
+  testSharedAccessBtn: string;
+  sharedAccessAllowed: string;
+  sharedAccessBlocked: string;
   myLedgerTitle: string;
   myLedgerEmpty: string;
   loading: string;
@@ -139,6 +142,9 @@ export const TRANSLATIONS: Record<LanguageCode, KarigarTranslations> = {
     consentDescription: 'Only shared when you switch this ON. You stay in control.',
     consentShared: 'Sharing ON (with consent)',
     consentPrivate: 'Private (only you see)',
+    testSharedAccessBtn: 'Test Lender Shared Link (?shared=true)',
+    sharedAccessAllowed: 'HTTP 200 OK — Shared record is visible to lenders.',
+    sharedAccessBlocked: 'HTTP 403 Blocked — Consent is OFF; sharing denied.',
     myLedgerTitle: 'My Full Ledger',
     myLedgerEmpty: 'No ledger entries recorded yet.',
     loading: 'Loading…',
@@ -153,16 +159,16 @@ export const TRANSLATIONS: Record<LanguageCode, KarigarTranslations> = {
     statusDisputed: 'Disputed',
     demoPhrases: [
       {
-        label: 'Received 25g (Sharma)',
-        text: 'Received 25 grams 22K gold for the Sharma wedding necklace',
+        label: 'Received 25g (ord-030)',
+        text: 'Received 25 grams 22K gold for ord-030 Pendant',
       },
       {
-        label: 'Returned 24.4g',
-        text: 'Returned finished Sharma necklace 24.4 grams 22K',
+        label: 'Returned 28.4g (ord-030)',
+        text: 'Returned 28.4 grams 22K finished Pendant for ord-030',
       },
       {
-        label: 'Scrap 0.35g',
-        text: 'Returned 0.35 grams gold dust scrap for Sharma order',
+        label: 'Scrap 0.35g (ord-030)',
+        text: 'Returned 0.35 grams scrap dust for ord-030',
       },
     ],
   },
@@ -228,6 +234,9 @@ export const TRANSLATIONS: Record<LanguageCode, KarigarTranslations> = {
     consentDescription: 'केवल आपकी मर्जी (ON) होने पर ही साझा होगा।',
     consentShared: 'साझा चालू (सहमति से)',
     consentPrivate: 'निजी (सिर्फ आप)',
+    testSharedAccessBtn: 'लेंडर शेयर लिंक जांचें (?shared=true)',
+    sharedAccessAllowed: 'HTTP 200 OK — सहमति चालू है, रिकॉर्ड साझा हो सकता है।',
+    sharedAccessBlocked: 'HTTP 403 रोका गया — सहमति बंद है, साझा मना है।',
     myLedgerTitle: 'मेरा पूरा बहीखाता',
     myLedgerEmpty: 'अभी कोई एंट्री दर्ज नहीं है।',
     loading: 'लोड हो रहा है…',
@@ -242,16 +251,16 @@ export const TRANSLATIONS: Record<LanguageCode, KarigarTranslations> = {
     statusDisputed: 'विवादित',
     demoPhrases: [
       {
-        label: '25 ग्राम मिला (शर्मा)',
-        text: 'शर्मा शादी के हार के लिए 25 ग्राम 22K सोना मिला',
+        label: '25 ग्राम मिला (ord-012)',
+        text: 'ord-012 के लिए 25 ग्राम 22K सोना मिला',
       },
       {
-        label: '20.45 ग्राम वापस (अय्यर)',
-        text: 'अय्यर झुमका 21.18 ग्राम 22K तैयार वापस किया',
+        label: '24.4 ग्राम वापस (ord-012)',
+        text: 'ord-012 चेन 24.4 ग्राम 22K तैयार वापस किया',
       },
       {
-        label: '0.4 ग्राम चूरा',
-        text: 'पटेल चेन का 0.4 ग्राम चूरा स्क्रैप वापस',
+        label: '0.35 ग्राम चूरा (ord-012)',
+        text: 'ord-012 का 0.35 ग्राम चूरा स्क्रैप वापस',
       },
     ],
   },
@@ -317,6 +326,9 @@ export const TRANSLATIONS: Record<LanguageCode, KarigarTranslations> = {
     consentDescription: 'ನೀವು ON ಮಾಡಿದಾಗ ಮಾತ್ರ ಹಂಚಲಾಗುತ್ತದೆ.',
     consentShared: 'ಹಂಚಿಕೆ ON (ನಿಮ್ಮ ಸಮ್ಮತಿಯಿಂದ)',
     consentPrivate: 'ಖಾಸಗಿ (ನಿಮಗೆ ಮಾತ್ರ)',
+    testSharedAccessBtn: 'ಸಾಲದಾತರ ಹಂಚಿಕೆ ಪರೀಕ್ಷಿಸಿ (?shared=true)',
+    sharedAccessAllowed: 'HTTP 200 OK — ಸಮ್ಮತಿ ON ಇದೆ, ದಾಖಲೆ ಹಂಚಬಹುದು.',
+    sharedAccessBlocked: 'HTTP 403 ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ — ಸಮ್ಮತಿ OFF ಇದೆ.',
     myLedgerTitle: 'ನನ್ನ ಸಂಪೂರ್ಣ ಲೆಡ್ಜರ್',
     myLedgerEmpty: 'ಇನ್ನೂ ಯಾವುದೇ ದಾಖಲೆ ಇಲ್ಲ.',
     loading: 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
@@ -331,16 +343,16 @@ export const TRANSLATIONS: Record<LanguageCode, KarigarTranslations> = {
     statusDisputed: 'ವಿವಾದಿತ',
     demoPhrases: [
       {
-        label: '25 ಗ್ರಾಂ ಸ್ವೀಕಾರ (ಶರ್ಮಾ)',
-        text: 'ಶರ್ಮಾ ಮದುವೆ ಹಾರಕ್ಕೆ 25 ಗ್ರಾಂ 22K ಚಿನ್ನ ಸಿಕ್ಕಿದೆ',
+        label: '25 ಗ್ರಾಂ ಸ್ವೀಕಾರ (ord-006)',
+        text: 'ord-006 ಬಳೆಗಳಿಗೆ 25 ಗ್ರಾಂ 22K ಚಿನ್ನ ಸಿಕ್ಕಿತು',
       },
       {
-        label: '24.2 ಗ್ರಾಂ ವಾಪಸ್',
-        text: 'ಶರ್ಮಾ ಹಾರ 24.2 ಗ್ರಾಂ 22K ತಯಾರಾಗಿ ವಾಪಸ್ ಕೊಟ್ಟಿದ್ದೇನೆ',
+        label: '24.1 ಗ್ರಾಂ ವಾಪಸ್ (ord-006)',
+        text: 'ord-006 ಬಳೆಗಳು 24.1 ಗ್ರಾಂ 22K ವಾಪಸ್ ಕೊಟ್ಟೆ',
       },
       {
-        label: '0.35 ಗ್ರಾಂ ಪುಡಿ',
-        text: 'ಶರ್ಮಾ ಆರ್ಡರ್ 0.35 ಗ್ರಾಂ ಚಿನ್ನದ ಪುಡಿ ವಾಪಸ್',
+        label: '0.45 ಗ್ರಾಂ ಪುಡಿ (ord-006)',
+        text: 'ord-006 0.45 ಗ್ರಾಂ ಚಿನ್ನದ ಪುಡಿ ಸ್ಕ್ರ್ಯಾಪ್',
       },
     ],
   },

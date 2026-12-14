@@ -20,7 +20,7 @@ export function JewellerOrdersSection({
   ledger,
   onJumpToDispute,
 }: JewellerOrdersSectionProps) {
-  const [expandedOrderId, setExpandedOrderId] = useState<string | null>('ord_sharma');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
   const karigarMap = new Map(karigars.map((k) => [k.id, k]));
 

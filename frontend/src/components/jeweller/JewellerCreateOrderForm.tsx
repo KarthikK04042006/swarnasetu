@@ -15,25 +15,38 @@ export function JewellerCreateOrderForm({
   onOrderCreated,
 }: JewellerCreateOrderFormProps) {
   const queryClient = useQueryClient();
-  const [karigarId, setKarigarId] = useState(karigars[0]?.id ?? 'kar_ramesh');
+  const [karigarId, setKarigarId] = useState('');
   const [customerLabel, setCustomerLabel] = useState('');
   const [item, setItem] = useState('');
   const [dueDate, setDueDate] = useState('2026-12-24');
   const [issuedGrams, setIssuedGrams] = useState('25.000');
   const [createdMsg, setCreatedMsg] = useState<string | null>(null);
 
+  const effectiveKarigarId = karigarId || karigars[0]?.id || '';
+
   const createMutation = useMutation({
-    mutationFn: () =>
-      api.createOrder({
-        karigar_id: karigarId,
+    mutationFn: async () => {
+      const order = await api.createOrder({
+        karigar_id: effectiveKarigarId,
         customer_label: customerLabel.trim(),
         item: item.trim(),
-        due_date: new Date(`${dueDate}T18:00:00+05:30`).toISOString(),
+        due_date: dueDate,
         issued_weight_mg: gramsToMg(issuedGrams),
-      }),
+      });
+      await api.createLedgerEntry({
+        order_id: order.id,
+        karigar_id: order.karigar_id,
+        type: 'ISSUE',
+        gold_weight_mg: order.issued_weight_mg,
+        purity: '22K',
+        note: `Initial 22K gold issue for ${order.customer_label} (${order.item})`,
+        created_by: 'jeweller',
+      });
+      return order;
+    },
     onSuccess: (created) => {
       setCreatedMsg(
-        `Order ${created.customer_label} created (${(created.issued_weight_mg / 1000).toFixed(3)} g issued as Pending for karigar sign-off).`,
+        `Order ${created.id} (${created.customer_label}) created and ${(created.issued_weight_mg / 1000).toFixed(3)} g ISSUE entry posted as Pending for karigar sign-off.`,
       );
       setCustomerLabel('');
       setItem('');
@@ -46,7 +59,7 @@ export function JewellerCreateOrderForm({
 
   const weightMg = gramsToMg(issuedGrams);
   const canSubmit =
-    Boolean(karigarId) &&
+    Boolean(effectiveKarigarId) &&
     customerLabel.trim().length > 0 &&
     item.trim().length > 0 &&
     Boolean(dueDate) &&
@@ -92,7 +105,7 @@ export function JewellerCreateOrderForm({
         <div>
           <label className="block text-xs font-bold text-[#5B3E2B] mb-1">Karigar</label>
           <select
-            value={karigarId}
+            value={effectiveKarigarId}
             onChange={(e) => setKarigarId(e.target.value)}
             className="w-full rounded-xl border border-[#D6C6AE] bg-[#FAF7F2] px-3 py-2.5 text-sm font-medium"
           >

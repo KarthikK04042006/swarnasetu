@@ -35,6 +35,7 @@ export function JewellerLedgerSection({
   const [orderFilter, setOrderFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState<'ALL' | LedgerEntryType>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | LedgerEntryStatus>('ALL');
+  const [sortNewest, setSortNewest] = useState(true);
   const [verifyResult, setVerifyResult] = useState<LedgerVerifyResponse | null>(null);
 
   const verifyMutation = useMutation({
@@ -53,13 +54,14 @@ export function JewellerLedgerSection({
   const orderMap = new Map(orders.map((o) => [o.id, o]));
   const karigarMap = new Map(karigars.map((k) => [k.id, k]));
 
-  const filtered = entries.filter((entry) => {
+  const filteredBase = entries.filter((entry) => {
     if (karigarFilter !== 'ALL' && entry.karigar_id !== karigarFilter) return false;
     if (orderFilter !== 'ALL' && entry.order_id !== orderFilter) return false;
     if (typeFilter !== 'ALL' && entry.type !== typeFilter) return false;
     if (statusFilter !== 'ALL' && entry.status !== statusFilter) return false;
     return true;
   });
+  const filtered = sortNewest ? [...filteredBase].reverse() : filteredBase;
 
   return (
     <div className="bg-white rounded-2xl border border-[#E5DAC8] shadow-sm overflow-hidden">
@@ -73,17 +75,26 @@ export function JewellerLedgerSection({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => verifyMutation.mutate()}
-          disabled={verifyMutation.isPending}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2B1B12] hover:bg-[#3E291C] text-[#FBF4DF] text-xs font-bold border border-[#C99A2E]/40 transition-colors cursor-pointer disabled:opacity-50"
-        >
-          <Link2 className="w-4 h-4 text-[#D8AD46]" />
-          <span>
-            {verifyMutation.isPending ? 'Verifying chain…' : 'Verify ledger integrity'}
-          </span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSortNewest((prev) => !prev)}
+            className="px-3 py-2 rounded-xl bg-white hover:bg-[#F3ECE1] text-[#2B1B12] text-xs font-bold border border-[#D6C6AE] transition-colors cursor-pointer"
+          >
+            Order: {sortNewest ? 'Newest first' : 'Oldest first'}
+          </button>
+          <button
+            type="button"
+            onClick={() => verifyMutation.mutate()}
+            disabled={verifyMutation.isPending}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2B1B12] hover:bg-[#3E291C] text-[#FBF4DF] text-xs font-bold border border-[#C99A2E]/40 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Link2 className="w-4 h-4 text-[#D8AD46]" />
+            <span>
+              {verifyMutation.isPending ? 'Verifying chain…' : 'Verify ledger integrity'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {verifyResult && (
@@ -154,7 +165,7 @@ export function JewellerLedgerSection({
             <option value="ALL">All Orders</option>
             {orders.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.customer_label} ({o.item})
+                {o.id} — {o.customer_label} ({o.item})
               </option>
             ))}
           </select>
@@ -235,7 +246,7 @@ export function JewellerLedgerSection({
                     </td>
                     <td className="py-3 px-4">
                       <div className="font-semibold text-[#2B1B12]">
-                        {order?.customer_label ?? entry.order_id}
+                        {order ? `${order.customer_label} (${entry.order_id})` : entry.order_id}
                       </div>
                       <div className="text-xs text-[#6B4F3A]">
                         {karigar?.name ?? entry.karigar_id} • by {entry.created_by}

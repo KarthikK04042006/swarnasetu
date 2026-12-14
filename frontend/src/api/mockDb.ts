@@ -928,15 +928,23 @@ export const mockApi = {
     return structuredClone(settlement);
   },
 
-  async getTrustRecord(karigarId: string): Promise<TrustRecordResponse> {
+  async getTrustRecord(karigarId: string, shared = false): Promise<TrustRecordResponse> {
     await delay(100);
     const base = state.trustBase[karigarId];
     if (!base) {
       throw new Error(`Karigar ${karigarId} not found`);
     }
+    const shareConsent = Boolean(state.consents[karigarId]);
+    if (shared && !shareConsent) {
+      const err = new Error('Trust data is not shareable because share_consent is false') as Error & {
+        status?: number;
+      };
+      err.status = 403;
+      throw err;
+    }
     return {
       ...base,
-      share_consent: Boolean(state.consents[karigarId]),
+      share_consent: shareConsent,
     };
   },
 

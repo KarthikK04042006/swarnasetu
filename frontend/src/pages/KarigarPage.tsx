@@ -22,7 +22,7 @@ const LANGUAGE_OPTIONS: Array<{ code: LanguageCode; label: string }> = [
 
 export function KarigarPage() {
   const [activeTab, setActiveTab] = useState<KarigarTab>('orders');
-  const [selectedKarigarId, setSelectedKarigarId] = useState<string>('kar_ramesh');
+  const [selectedKarigarId, setSelectedKarigarId] = useState<string>('');
   const [language, setLanguage] = useState<LanguageCode>('kn');
 
   const t = TRANSLATIONS[language];
@@ -34,7 +34,7 @@ export function KarigarPage() {
 
   const activeKarigar =
     karigarsQuery.data?.find((k) => k.id === selectedKarigarId) ?? karigarsQuery.data?.[0];
-  const karigarId = activeKarigar?.id ?? selectedKarigarId;
+  const karigarId = activeKarigar?.id ?? '';
 
   const ordersQuery = useQuery({
     queryKey: ['orders', karigarId],

@@ -172,9 +172,12 @@ export const api = {
     );
   },
 
-  getTrustRecord(karigarId: string): Promise<TrustRecordResponse> {
-    if (USE_MOCK) return mockApi.getTrustRecord(karigarId);
-    return request<TrustRecordResponse>(`/karigars/${encodeURIComponent(karigarId)}/trust-record`);
+  getTrustRecord(karigarId: string, shared = false): Promise<TrustRecordResponse> {
+    if (USE_MOCK) return mockApi.getTrustRecord(karigarId, shared);
+    const suffix = shared ? '?shared=true' : '';
+    return request<TrustRecordResponse>(
+      `/karigars/${encodeURIComponent(karigarId)}/trust-record${suffix}`,
+    );
   },
 
   updateConsent(karigarId: string, payload: ConsentRequest): Promise<TrustRecordResponse> {

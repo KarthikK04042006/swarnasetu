@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, Lock, ShieldCheck, Unlock } from 'lucide-react';
-import { api } from '../../api/client';
+import { Award, Lock, ShieldAlert, ShieldCheck, Unlock } from 'lucide-react';
+import { useState } from 'react';
+import { ApiError, api } from '../../api/client';
 import type { KarigarTranslations } from '../../i18n/translations';
 import type { LedgerEntry, Order } from '../../types/contract';
 import { formatDateTimeShort, formatGrams, formatInr } from '../../utils/format';
@@ -27,16 +28,44 @@ export function KarigarAccountTab({
   onRetryLedger,
 }: KarigarAccountTabProps) {
   const queryClient = useQueryClient();
+  const [sharedProbe, setSharedProbe] = useState<{
+    karigarId: string;
+    ok: boolean;
+    message: string;
+  } | null>(null);
 
   const trustQuery = useQuery({
     queryKey: ['trust-record', karigarId],
-    queryFn: () => api.getTrustRecord(karigarId),
+    queryFn: () => api.getTrustRecord(karigarId, false),
   });
 
   const consentMutation = useMutation({
     mutationFn: (share: boolean) => api.updateConsent(karigarId, { share }),
     onSuccess: (updated) => {
       queryClient.setQueryData(['trust-record', karigarId], updated);
+      setSharedProbe(null);
+    },
+  });
+
+  const sharedCheckMutation = useMutation({
+    mutationFn: () => api.getTrustRecord(karigarId, true),
+    onSuccess: () => {
+      setSharedProbe({
+        karigarId,
+        ok: true,
+        message: t.sharedAccessAllowed,
+      });
+    },
+    onError: (err) => {
+      const status = err instanceof ApiError ? err.status : (err as { status?: number }).status;
+      setSharedProbe({
+        karigarId,
+        ok: false,
+        message:
+          status === 403
+            ? `${t.sharedAccessBlocked} (${err.message})`
+            : err.message,
+      });
     },
   });
 
@@ -113,42 +142,68 @@ export function KarigarAccountTab({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#1D110A] border border-[#C99A2E]/35 p-3.5 flex items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5 text-sm font-bold text-[#FBF4DF]">
-                {trustQuery.data.share_consent ? (
-                  <Unlock className="w-4 h-4 text-[#7DE0B8]" />
-                ) : (
-                  <Lock className="w-4 h-4 text-[#D8AD46]" />
-                )}
-                <span>{t.consentTitle}</span>
+          <div className="rounded-xl bg-[#1D110A] border border-[#C99A2E]/35 p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-[#FBF4DF]">
+                  {trustQuery.data.share_consent ? (
+                    <Unlock className="w-4 h-4 text-[#7DE0B8]" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-[#D8AD46]" />
+                  )}
+                  <span>{t.consentTitle}</span>
+                </div>
+                <p className="text-xs text-[#D6C6AE]">{t.consentDescription}</p>
+                <p
+                  className={`text-xs font-semibold pt-1 ${
+                    trustQuery.data.share_consent ? 'text-[#7DE0B8]' : 'text-[#F2DFAC]'
+                  }`}
+                >
+                  {trustQuery.data.share_consent ? t.consentShared : t.consentPrivate}
+                </p>
               </div>
-              <p className="text-xs text-[#D6C6AE]">{t.consentDescription}</p>
-              <p
-                className={`text-xs font-semibold pt-1 ${
-                  trustQuery.data.share_consent ? 'text-[#7DE0B8]' : 'text-[#F2DFAC]'
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={trustQuery.data.share_consent}
+                disabled={consentMutation.isPending}
+                onClick={() => consentMutation.mutate(!trustQuery.data.share_consent)}
+                className={`relative inline-flex h-9 w-16 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                  trustQuery.data.share_consent ? 'bg-[#24614B]' : 'bg-[#5B3E2B]'
                 }`}
               >
-                {trustQuery.data.share_consent ? t.consentShared : t.consentPrivate}
-              </p>
+                <span
+                  className={`inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform ${
+                    trustQuery.data.share_consent ? 'translate-x-8' : 'translate-x-1'
+                  }`}
+                />
+              </button>
             </div>
 
-            <button
-              type="button"
-              role="switch"
-              aria-checked={trustQuery.data.share_consent}
-              disabled={consentMutation.isPending}
-              onClick={() => consentMutation.mutate(!trustQuery.data.share_consent)}
-              className={`relative inline-flex h-9 w-16 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                trustQuery.data.share_consent ? 'bg-[#24614B]' : 'bg-[#5B3E2B]'
-              }`}
-            >
-              <span
-                className={`inline-block h-7 w-7 transform rounded-full bg-white shadow transition-transform ${
-                  trustQuery.data.share_consent ? 'translate-x-8' : 'translate-x-1'
-                }`}
-              />
-            </button>
+            <div className="pt-2 border-t border-[#C99A2E]/20 space-y-2">
+              <button
+                type="button"
+                disabled={sharedCheckMutation.isPending}
+                onClick={() => sharedCheckMutation.mutate()}
+                className="w-full py-2 px-3 rounded-lg bg-[#3E291C] hover:bg-[#5B3E2B] text-xs font-semibold text-[#F2DFAC] border border-[#C99A2E]/30 cursor-pointer"
+              >
+                {t.testSharedAccessBtn}
+              </button>
+              {sharedProbe && sharedProbe.karigarId === karigarId && (
+                <div
+                  role="status"
+                  className={`rounded-lg px-3 py-2 text-xs font-semibold flex items-start gap-2 ${
+                    sharedProbe.ok
+                      ? 'bg-[#24614B]/30 text-[#7DE0B8] border border-[#7DE0B8]/30'
+                      : 'bg-[#7A1F28]/60 text-[#F9E6E8] border border-[#F9E6E8]/30'
+                  }`}
+                >
+                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{sharedProbe.message}</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : null}
