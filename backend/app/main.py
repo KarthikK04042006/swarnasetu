@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agents.wastage import analyze_wastage
 from app.db import Base, SessionLocal, engine, get_db
 from app.ledger_service import (
     append_ledger_entry,
@@ -31,6 +32,7 @@ from app.schemas import (
     OrderOut,
     SeedResponse,
     VerifyResponse,
+    WastageAnalysisOut,
 )
 from app.seed import seed_database
 
@@ -226,6 +228,14 @@ def dispute_entry(
 @api.get("/ledger/verify", response_model=VerifyResponse)
 def verify_ledger(db: Session = Depends(get_db)) -> VerifyResponse:
     return verify_ledger_chain(db)
+
+
+@api.get("/agents/wastage", response_model=WastageAnalysisOut)
+def wastage_agent(
+    karigar_id: str = Query(...),
+    db: Session = Depends(get_db),
+) -> WastageAnalysisOut:
+    return analyze_wastage(db, karigar_id)
 
 
 app.include_router(api)
