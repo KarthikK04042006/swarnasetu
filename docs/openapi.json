@@ -1,0 +1,1515 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SwarnaSetu API",
+    "description": "Backend API for SwarnaSetu gold karigar job-work tracking & reconciliation (simulated demo data).",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/demo/seed": {
+      "post": {
+        "summary": "Demo Seed",
+        "operationId": "demo_seed_api_demo_seed_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/karigars": {
+      "get": {
+        "summary": "List Karigars",
+        "operationId": "list_karigars_api_karigars_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KarigarOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Karigars Api Karigars Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "summary": "List Orders",
+        "operationId": "list_orders_api_orders_get",
+        "parameters": [
+          {
+            "name": "karigar_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Karigar Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderOut"
+                  },
+                  "title": "Response List Orders Api Orders Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Order",
+        "operationId": "create_order_api_orders_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ledger": {
+      "get": {
+        "summary": "List Ledger",
+        "operationId": "list_ledger_api_ledger_get",
+        "parameters": [
+          {
+            "name": "karigar_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Karigar Id"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LedgerEntryOut"
+                  },
+                  "title": "Response List Ledger Api Ledger Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ledger/entries": {
+      "post": {
+        "summary": "Create Ledger Entry",
+        "operationId": "create_ledger_entry_api_ledger_entries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerEntryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ledger/entries/{entry_id}/confirm": {
+      "post": {
+        "summary": "Confirm Entry",
+        "operationId": "confirm_entry_api_ledger_entries__entry_id__confirm_post",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ledger/entries/{entry_id}/dispute": {
+      "post": {
+        "summary": "Dispute Entry",
+        "operationId": "dispute_entry_api_ledger_entries__entry_id__dispute_post",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ledger/verify": {
+      "get": {
+        "summary": "Verify Ledger",
+        "operationId": "verify_ledger_api_ledger_verify_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/voice/parse": {
+      "post": {
+        "summary": "Voice Parse",
+        "operationId": "voice_parse_api_voice_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceParseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/wastage": {
+      "get": {
+        "summary": "Wastage Agent",
+        "operationId": "wastage_agent_api_agents_wastage_get",
+        "parameters": [
+          {
+            "name": "karigar_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Karigar Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WastageAnalysisOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/delivery-risk": {
+      "get": {
+        "summary": "Delivery Risk Agent",
+        "operationId": "delivery_risk_agent_api_agents_delivery_risk_get",
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryRiskOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/dispute/reconcile": {
+      "post": {
+        "summary": "Dispute Reconcile Agent",
+        "operationId": "dispute_reconcile_agent_api_agents_dispute_reconcile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settlements/{settlement_id}/approve": {
+      "post": {
+        "summary": "Settlement Approve",
+        "operationId": "settlement_approve_api_settlements__settlement_id__approve_post",
+        "parameters": [
+          {
+            "name": "settlement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Settlement Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/karigars/{karigar_id}/trust-record": {
+      "get": {
+        "summary": "Karigar Trust Record",
+        "operationId": "karigar_trust_record_api_karigars__karigar_id__trust_record_get",
+        "parameters": [
+          {
+            "name": "karigar_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Karigar Id"
+            }
+          },
+          {
+            "name": "shared",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Shared"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustRecordOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/karigars/{karigar_id}/consent": {
+      "post": {
+        "summary": "Karigar Consent",
+        "operationId": "karigar_consent_api_karigars__karigar_id__consent_post",
+        "parameters": [
+          {
+            "name": "karigar_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Karigar Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustRecordOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApprovalsOut": {
+        "properties": {
+          "jeweller": {
+            "type": "boolean",
+            "title": "Jeweller"
+          },
+          "karigar": {
+            "type": "boolean",
+            "title": "Karigar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jeweller",
+          "karigar"
+        ],
+        "title": "ApprovalsOut"
+      },
+      "ApproveRequest": {
+        "properties": {
+          "party": {
+            "type": "string",
+            "enum": [
+              "jeweller",
+              "karigar"
+            ],
+            "title": "Party"
+          }
+        },
+        "type": "object",
+        "required": [
+          "party"
+        ],
+        "title": "ApproveRequest"
+      },
+      "ConfirmRequest": {
+        "properties": {
+          "party": {
+            "type": "string",
+            "enum": [
+              "jeweller",
+              "karigar"
+            ],
+            "title": "Party"
+          }
+        },
+        "type": "object",
+        "required": [
+          "party"
+        ],
+        "title": "ConfirmRequest"
+      },
+      "ConsentRequest": {
+        "properties": {
+          "share": {
+            "type": "boolean",
+            "title": "Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "share"
+        ],
+        "title": "ConsentRequest"
+      },
+      "DeliveryRiskOut": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "risk_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk Score"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "title": "Level"
+          },
+          "days_to_due": {
+            "type": "integer",
+            "title": "Days To Due"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "risk_score",
+          "level",
+          "days_to_due",
+          "reasons"
+        ],
+        "title": "DeliveryRiskOut"
+      },
+      "DisputeDiff": {
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "title": "Entry Id"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "jeweller_value": {
+            "title": "Jeweller Value"
+          },
+          "karigar_value": {
+            "title": "Karigar Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry_id",
+          "field",
+          "jeweller_value",
+          "karigar_value"
+        ],
+        "title": "DisputeDiff"
+      },
+      "DisputeRequest": {
+        "properties": {
+          "party": {
+            "type": "string",
+            "enum": [
+              "jeweller",
+              "karigar"
+            ],
+            "title": "Party"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "claimed_weight_mg": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Claimed Weight Mg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "party",
+          "reason",
+          "claimed_weight_mg"
+        ],
+        "title": "DisputeRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "KarigarOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "kn",
+              "hi",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "phone_masked": {
+            "type": "string",
+            "title": "Phone Masked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "language",
+          "phone_masked"
+        ],
+        "title": "KarigarOut"
+      },
+      "LedgerEntryCreate": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ISSUE",
+              "RETURN",
+              "SCRAP",
+              "PAYMENT"
+            ],
+            "title": "Type"
+          },
+          "gold_weight_mg": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Gold Weight Mg"
+          },
+          "amount_inr": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Inr"
+          },
+          "purity": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Purity"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          },
+          "created_by": {
+            "type": "string",
+            "enum": [
+              "jeweller",
+              "karigar"
+            ],
+            "title": "Created By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "karigar_id",
+          "type",
+          "gold_weight_mg",
+          "purity",
+          "created_by"
+        ],
+        "title": "LedgerEntryCreate"
+      },
+      "LedgerEntryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "jeweller_id": {
+            "type": "string",
+            "title": "Jeweller Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ISSUE",
+              "RETURN",
+              "SCRAP",
+              "PAYMENT"
+            ],
+            "title": "Type"
+          },
+          "gold_weight_mg": {
+            "type": "integer",
+            "title": "Gold Weight Mg"
+          },
+          "amount_inr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Inr"
+          },
+          "purity": {
+            "type": "string",
+            "title": "Purity"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "created_by": {
+            "type": "string",
+            "enum": [
+              "jeweller",
+              "karigar"
+            ],
+            "title": "Created By"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "DISPUTED"
+            ],
+            "title": "Status"
+          },
+          "confirmed_by_jeweller": {
+            "type": "boolean",
+            "title": "Confirmed By Jeweller"
+          },
+          "confirmed_by_karigar": {
+            "type": "boolean",
+            "title": "Confirmed By Karigar"
+          },
+          "prev_hash": {
+            "type": "string",
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "is_simulated": {
+            "type": "boolean",
+            "title": "Is Simulated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_id",
+          "karigar_id",
+          "jeweller_id",
+          "type",
+          "gold_weight_mg",
+          "amount_inr",
+          "purity",
+          "note",
+          "created_by",
+          "status",
+          "confirmed_by_jeweller",
+          "confirmed_by_karigar",
+          "prev_hash",
+          "hash",
+          "created_at",
+          "is_simulated"
+        ],
+        "title": "LedgerEntryOut"
+      },
+      "OrderCreate": {
+        "properties": {
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "customer_label": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Customer Label"
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Item"
+          },
+          "due_date": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 4,
+            "title": "Due Date"
+          },
+          "issued_weight_mg": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Issued Weight Mg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "karigar_id",
+          "customer_label",
+          "item",
+          "due_date",
+          "issued_weight_mg"
+        ],
+        "title": "OrderCreate"
+      },
+      "OrderOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "jeweller_id": {
+            "type": "string",
+            "title": "Jeweller Id"
+          },
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "customer_label": {
+            "type": "string",
+            "title": "Customer Label"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "due_date": {
+            "type": "string",
+            "title": "Due Date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "DELIVERED",
+              "LATE"
+            ],
+            "title": "Status"
+          },
+          "issued_weight_mg": {
+            "type": "integer",
+            "title": "Issued Weight Mg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "jeweller_id",
+          "karigar_id",
+          "customer_label",
+          "item",
+          "due_date",
+          "status",
+          "issued_weight_mg"
+        ],
+        "title": "OrderOut"
+      },
+      "ReconcileRequest": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id"
+        ],
+        "title": "ReconcileRequest"
+      },
+      "SeedResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "SeedResponse"
+      },
+      "SettlementOut": {
+        "properties": {
+          "settlement_id": {
+            "type": "string",
+            "title": "Settlement Id"
+          },
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "jeweller_total_mg": {
+            "type": "integer",
+            "title": "Jeweller Total Mg"
+          },
+          "karigar_total_mg": {
+            "type": "integer",
+            "title": "Karigar Total Mg"
+          },
+          "diffs": {
+            "items": {
+              "$ref": "#/components/schemas/DisputeDiff"
+            },
+            "type": "array",
+            "title": "Diffs"
+          },
+          "proposed_adjustment_mg": {
+            "type": "integer",
+            "title": "Proposed Adjustment Mg"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "approvals": {
+            "$ref": "#/components/schemas/ApprovalsOut"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PROPOSED",
+              "SETTLED"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "settlement_id",
+          "order_id",
+          "jeweller_total_mg",
+          "karigar_total_mg",
+          "diffs",
+          "proposed_adjustment_mg",
+          "rationale",
+          "approvals",
+          "status"
+        ],
+        "title": "SettlementOut"
+      },
+      "TrustRecordOut": {
+        "properties": {
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "orders_delivered": {
+            "type": "integer",
+            "title": "Orders Delivered"
+          },
+          "on_time_rate": {
+            "type": "number",
+            "title": "On Time Rate"
+          },
+          "dispute_rate": {
+            "type": "number",
+            "title": "Dispute Rate"
+          },
+          "avg_wastage_pct": {
+            "type": "number",
+            "title": "Avg Wastage Pct"
+          },
+          "share_consent": {
+            "type": "boolean",
+            "title": "Share Consent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "karigar_id",
+          "orders_delivered",
+          "on_time_rate",
+          "dispute_rate",
+          "avg_wastage_pct",
+          "share_consent"
+        ],
+        "title": "TrustRecordOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerifyResponse": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "broken_at_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broken At Entry Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valid",
+          "broken_at_entry_id"
+        ],
+        "title": "VerifyResponse"
+      },
+      "VoiceDraft": {
+        "properties": {
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ISSUE",
+              "RETURN",
+              "SCRAP",
+              "PAYMENT"
+            ],
+            "title": "Type"
+          },
+          "gold_weight_mg": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Gold Weight Mg"
+          },
+          "purity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purity"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "type",
+          "gold_weight_mg",
+          "purity",
+          "note"
+        ],
+        "title": "VoiceDraft"
+      },
+      "VoiceParseRequest": {
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Transcript"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "kn",
+              "hi",
+              "en"
+            ],
+            "title": "Language"
+          },
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript",
+          "language",
+          "karigar_id"
+        ],
+        "title": "VoiceParseRequest"
+      },
+      "VoiceParseResponse": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/VoiceDraft"
+          },
+          "readback_text": {
+            "type": "string",
+            "title": "Readback Text"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "needs_clarification": {
+            "type": "boolean",
+            "title": "Needs Clarification"
+          },
+          "clarification_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarification Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft",
+          "readback_text",
+          "confidence",
+          "needs_clarification",
+          "clarification_question"
+        ],
+        "title": "VoiceParseResponse"
+      },
+      "WastageAnalysisOut": {
+        "properties": {
+          "karigar_id": {
+            "type": "string",
+            "title": "Karigar Id"
+          },
+          "baseline_pct": {
+            "type": "number",
+            "title": "Baseline Pct"
+          },
+          "current_pct": {
+            "type": "number",
+            "title": "Current Pct"
+          },
+          "z_score": {
+            "type": "number",
+            "title": "Z Score"
+          },
+          "flagged": {
+            "type": "boolean",
+            "title": "Flagged"
+          },
+          "rule_baseline_flagged": {
+            "type": "boolean",
+            "title": "Rule Baseline Flagged"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "karigar_id",
+          "baseline_pct",
+          "current_pct",
+          "z_score",
+          "flagged",
+          "rule_baseline_flagged",
+          "method",
+          "explanation",
+          "confidence"
+        ],
+        "title": "WastageAnalysisOut"
+      }
+    }
+  }
+}

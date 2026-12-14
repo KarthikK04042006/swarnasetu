@@ -27,6 +27,7 @@ from app.models import Jeweller, Karigar, LedgerEntry, Order, install_append_onl
 from app.schemas import (
     ApproveRequest,
     ConfirmRequest,
+    ConsentRequest,
     DeliveryRiskOut,
     DisputeRequest,
     KarigarOut,
@@ -37,12 +38,14 @@ from app.schemas import (
     ReconcileRequest,
     SeedResponse,
     SettlementOut,
+    TrustRecordOut,
     VerifyResponse,
     VoiceParseRequest,
     VoiceParseResponse,
     WastageAnalysisOut,
 )
 from app.seed import seed_database
+from app.trust_service import get_trust_record, update_share_consent
 from app.voice_parser import parse_voice_transcript
 
 
@@ -283,6 +286,24 @@ def settlement_approve(
     db: Session = Depends(get_db),
 ) -> SettlementOut:
     return approve_settlement(db, settlement_id, payload.party)
+
+
+@api.get("/karigars/{karigar_id}/trust-record", response_model=TrustRecordOut)
+def karigar_trust_record(
+    karigar_id: str,
+    shared: bool = Query(default=False),
+    db: Session = Depends(get_db),
+) -> TrustRecordOut:
+    return get_trust_record(db, karigar_id, require_share_consent=shared)
+
+
+@api.post("/karigars/{karigar_id}/consent", response_model=TrustRecordOut)
+def karigar_consent(
+    karigar_id: str,
+    payload: ConsentRequest,
+    db: Session = Depends(get_db),
+) -> TrustRecordOut:
+    return update_share_consent(db, karigar_id, payload.share)
 
 
 app.include_router(api)
