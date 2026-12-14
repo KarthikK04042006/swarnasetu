@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agents.delivery_risk import assess_delivery_risk
 from app.agents.wastage import analyze_wastage
 from app.db import Base, SessionLocal, engine, get_db
 from app.ledger_service import (
@@ -24,6 +25,7 @@ from app.ledger_service import (
 from app.models import Jeweller, Karigar, LedgerEntry, Order, install_append_only_triggers
 from app.schemas import (
     ConfirmRequest,
+    DeliveryRiskOut,
     DisputeRequest,
     KarigarOut,
     LedgerEntryCreate,
@@ -236,6 +238,14 @@ def wastage_agent(
     db: Session = Depends(get_db),
 ) -> WastageAnalysisOut:
     return analyze_wastage(db, karigar_id)
+
+
+@api.get("/agents/delivery-risk", response_model=DeliveryRiskOut)
+def delivery_risk_agent(
+    order_id: str = Query(...),
+    db: Session = Depends(get_db),
+) -> DeliveryRiskOut:
+    return assess_delivery_risk(db, order_id)
 
 
 app.include_router(api)
