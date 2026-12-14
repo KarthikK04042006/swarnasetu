@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.delivery_risk import assess_delivery_risk
+from app.agents.reconcile import approve_settlement, reconcile_order_dispute
 from app.agents.wastage import analyze_wastage
 from app.db import Base, SessionLocal, engine, get_db
 from app.ledger_service import (
@@ -24,6 +25,7 @@ from app.ledger_service import (
 )
 from app.models import Jeweller, Karigar, LedgerEntry, Order, install_append_only_triggers
 from app.schemas import (
+    ApproveRequest,
     ConfirmRequest,
     DeliveryRiskOut,
     DisputeRequest,
@@ -32,7 +34,9 @@ from app.schemas import (
     LedgerEntryOut,
     OrderCreate,
     OrderOut,
+    ReconcileRequest,
     SeedResponse,
+    SettlementOut,
     VerifyResponse,
     WastageAnalysisOut,
 )
@@ -246,6 +250,23 @@ def delivery_risk_agent(
     db: Session = Depends(get_db),
 ) -> DeliveryRiskOut:
     return assess_delivery_risk(db, order_id)
+
+
+@api.post("/agents/dispute/reconcile", response_model=SettlementOut)
+def dispute_reconcile_agent(
+    payload: ReconcileRequest,
+    db: Session = Depends(get_db),
+) -> SettlementOut:
+    return reconcile_order_dispute(db, payload.order_id)
+
+
+@api.post("/settlements/{settlement_id}/approve", response_model=SettlementOut)
+def settlement_approve(
+    settlement_id: str,
+    payload: ApproveRequest,
+    db: Session = Depends(get_db),
+) -> SettlementOut:
+    return approve_settlement(db, settlement_id, payload.party)
 
 
 app.include_router(api)
