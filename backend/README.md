@@ -25,7 +25,7 @@ Optional environment variables:
 From `E:\SwarnaSetu\backend`:
 
 ```powershell
-E:\SwarnaSetu\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+E:\SwarnaSetu\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
 Or if `.venv` is activated:
