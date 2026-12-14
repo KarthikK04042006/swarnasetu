@@ -42,15 +42,28 @@ def test_trust_record_and_consent_gate(client):
 def test_contract_shapes_orders_payment_cors_and_errors(client):
     test_client, _ = client
 
-    # CORS check for http://localhost:5173
-    cors_resp = test_client.get(
-        "/api/karigars",
-        headers={"Origin": "http://localhost:5173"},
-    )
-    assert cors_resp.status_code == 200
-    assert cors_resp.headers.get("access-control-allow-origin") == "http://localhost:5173"
+    # CORS check for all local Vite dev origins including preflight OPTIONS
+    for origin in (
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+    ):
+        cors_resp = test_client.get("/api/karigars", headers={"Origin": origin})
+        assert cors_resp.status_code == 200
+        assert cors_resp.headers.get("access-control-allow-origin") == origin
 
-    # Karigar contract shape
+        preflight = test_client.options(
+            "/api/ledger/entries",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        assert preflight.status_code == 200
+        assert preflight.headers.get("access-control-allow-origin") == origin
+
     karigar = cors_resp.json()[0]
     assert set(karigar.keys()) == {"id", "name", "language", "phone_masked"}
 
@@ -120,10 +133,21 @@ def test_contract_shapes_orders_payment_cors_and_errors(client):
         "is_simulated",
     }
 
-    # Standard error shape {error, detail}
+    # Standard error shape {error, detail} for 404, unknown route, and 422 validation errors
     not_found = test_client.get("/api/agents/delivery-risk", params={"order_id": "ord-does-not-exist"})
     assert not_found.status_code == 404
     err = not_found.json()
-    assert "error" in err
+    assert "error" in err and "detail" in err
     assert isinstance(err["error"], str)
+
+    unknown_route = test_client.get("/api/does-not-exist")
+    assert unknown_route.status_code == 404
+    assert set(unknown_route.json().keys()) >= {"error", "detail"}
+
+    bad_payload = test_client.post("/api/orders", json={"karigar_id": "kar-1"})
+    assert bad_payload.status_code == 422
+    bad_json = bad_payload.json()
+    assert bad_json["error"] == "Validation error"
+    assert isinstance(bad_json["detail"], str)
+    assert "Traceback" not in bad_json["detail"]
 
