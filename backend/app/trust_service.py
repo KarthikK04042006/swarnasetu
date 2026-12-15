@@ -50,22 +50,28 @@ def get_trust_record(
 
     for order in orders:
         o_entries = entries_by_order.get(order.id, [])
-        issued = sum(
-            e.gold_weight_mg
-            for e in o_entries
-            if e.type == "ISSUE" and e.status_record.status != "DISPUTED"
-        )
-        returned = sum(
-            e.gold_weight_mg
-            for e in o_entries
-            if e.type == "RETURN" and e.status_record.status != "DISPUTED"
-        )
+        confirmed_issues = [
+            e for e in o_entries
+            if e.type == "ISSUE" and e.status_record.status == "CONFIRMED"
+        ]
+        return_entries = [e for e in o_entries if e.type == "RETURN"]
+        confirmed_returns = [
+            e for e in return_entries if e.status_record.status == "CONFIRMED"
+        ]
+        if (
+            not confirmed_issues
+            or not confirmed_returns
+            or any(e.status_record.status in ("PENDING", "DISPUTED") for e in return_entries)
+        ):
+            continue
+        issued = sum(e.gold_weight_mg for e in confirmed_issues)
+        returned = sum(e.gold_weight_mg for e in confirmed_returns)
         scrap = sum(
             e.gold_weight_mg
             for e in o_entries
-            if e.type == "SCRAP" and e.status_record.status != "DISPUTED"
+            if e.type == "SCRAP" and e.status_record.status == "CONFIRMED"
         )
-        if issued > 0 and (returned > 0 or scrap > 0):
+        if issued > 0:
             wastages.append(max(0.0, ((issued - returned - scrap) / issued) * 100.0))
 
     avg_wastage_pct = mean(wastages) if wastages else 0.0

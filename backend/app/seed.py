@@ -161,6 +161,7 @@ def seed_database(db: Session) -> None:
         db.flush()
 
         issue_day = due_off - 14
+        is_pending_issue = ord_id in ("ord-006", "ord-012")
         append_ledger_entry(
             db,
             entry_id=next_entry_id(),
@@ -175,8 +176,8 @@ def seed_database(db: Session) -> None:
             created_by="jeweller",
             created_at=_iso_dt(issue_day, 10),
             confirmed_by_jeweller=True,
-            confirmed_by_karigar=True,
-            status="CONFIRMED",
+            confirmed_by_karigar=not is_pending_issue,
+            status="PENDING" if is_pending_issue else "CONFIRMED",
             is_simulated=True,
         )
 

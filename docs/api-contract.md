@@ -1,6 +1,6 @@
 # SwarnaSetu Shared API Contract
 
-Base URL: `http://localhost:8000/api` (JSON, CORS enabled for `http://localhost:5173`)  
+Base URL: `http://localhost:8000/api` (JSON, CORS enabled for `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:5174`, `http://127.0.0.1:5174`)  
 Weights are integers in **MILLIGRAMS** (`gold_weight_mg`) to avoid float errors. Dates are ISO 8601.  
 All demo data is **SIMULATED** and must be labelled so in the UI and API (`"is_simulated": true`).
 
@@ -16,7 +16,7 @@ All demo data is **SIMULATED** and must be labelled so in the UI and API (`"is_s
 ### Karigars & Orders
 - `GET /karigars` -> `Karigar[]`
 - `GET /orders?karigar_id=` -> `Order[]`
-- `POST /orders` `{karigar_id, customer_label, item, due_date, issued_weight_mg}` -> `Order`
+- `POST /orders` `{karigar_id, customer_label, item, due_date, issued_weight_mg}` -> `Order` (also creates an initial `ISSUE` ledger entry with `status: "PENDING"`, `created_by: "jeweller"`, `confirmed_by_jeweller: true`, `confirmed_by_karigar: false` for `issued_weight_mg`)
 
 ### Hash-Chained Append-Only Ledger
 - `GET /ledger?karigar_id=&order_id=` -> `LedgerEntry[]` (oldest first)

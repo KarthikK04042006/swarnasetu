@@ -31,6 +31,13 @@ def test_dispute_reconciliation_and_dual_approval(client):
     assert app1.json()["status"] == "PROPOSED"
     assert app1.json()["approvals"] == {"jeweller": True, "karigar": False}
 
+    # Capture disputed entry hash before settlement
+    before_entries = test_client.get("/api/ledger", params={"order_id": "ord-024"}).json()
+    disputed_before = [e for e in before_entries if e["status"] == "DISPUTED"]
+    assert len(disputed_before) == 1
+    disputed_id = disputed_before[0]["id"]
+    disputed_hash = disputed_before[0]["hash"]
+
     # Second party approval transitions status to SETTLED
     app2 = test_client.post(
         f"/api/settlements/{stl_id}/approve",
@@ -39,4 +46,17 @@ def test_dispute_reconciliation_and_dual_approval(client):
     assert app2.status_code == 200
     assert app2.json()["status"] == "SETTLED"
     assert app2.json()["approvals"] == {"jeweller": True, "karigar": True}
+
+    # Underlying DISPUTED entry becomes CONFIRMED in status table without altering hash
+    after_entries = test_client.get("/api/ledger", params={"order_id": "ord-024"}).json()
+    resolved = [e for e in after_entries if e["id"] == disputed_id][0]
+    assert resolved["status"] == "CONFIRMED"
+    assert resolved["confirmed_by_jeweller"] is True
+    assert resolved["confirmed_by_karigar"] is True
+    assert resolved["hash"] == disputed_hash
+
+    # Hash chain still verifies cleanly
+    verify = test_client.get("/api/ledger/verify")
+    assert verify.status_code == 200
+    assert verify.json() == {"valid": True, "broken_at_entry_id": None}
 

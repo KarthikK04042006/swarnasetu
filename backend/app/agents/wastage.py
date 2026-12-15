@@ -32,22 +32,28 @@ def analyze_wastage(db: Session, karigar_id: str) -> WastageAnalysisOut:
         entries = db.scalars(
             select(LedgerEntry).where(LedgerEntry.order_id == order.id)
         ).all()
-        issued = sum(
-            e.gold_weight_mg
-            for e in entries
-            if e.type == "ISSUE" and e.status_record.status != "DISPUTED"
+        confirmed_issues = [
+            e for e in entries
+            if e.type == "ISSUE" and e.status_record.status == "CONFIRMED"
+        ]
+        return_entries = [e for e in entries if e.type == "RETURN"]
+        confirmed_returns = [
+            e for e in return_entries if e.status_record.status == "CONFIRMED"
+        ]
+        has_incomplete_return = any(
+            e.status_record.status in ("PENDING", "DISPUTED") for e in return_entries
         )
-        returned = sum(
-            e.gold_weight_mg
-            for e in entries
-            if e.type == "RETURN" and e.status_record.status != "DISPUTED"
-        )
-        scrap = sum(
-            e.gold_weight_mg
-            for e in entries
-            if e.type == "SCRAP" and e.status_record.status != "DISPUTED"
-        )
-        if issued > 0 and (returned > 0 or scrap > 0):
+        if not confirmed_issues or not confirmed_returns or has_incomplete_return:
+            continue
+
+        confirmed_scrap = [
+            e for e in entries
+            if e.type == "SCRAP" and e.status_record.status == "CONFIRMED"
+        ]
+        issued = sum(e.gold_weight_mg for e in confirmed_issues)
+        returned = sum(e.gold_weight_mg for e in confirmed_returns)
+        scrap = sum(e.gold_weight_mg for e in confirmed_scrap)
+        if issued > 0:
             wastage_pct = ((issued - returned - scrap) / issued) * 100.0
             observations.append((order.item, max(0.0, wastage_pct)))
 

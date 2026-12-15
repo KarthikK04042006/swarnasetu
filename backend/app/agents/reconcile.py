@@ -177,6 +177,17 @@ def approve_settlement(db: Session, settlement_id: str, party: str) -> Settlemen
 
     if settlement.approved_by_jeweller and settlement.approved_by_karigar:
         settlement.status = "SETTLED"
+        disputed_entries = db.scalars(
+            select(LedgerEntry).where(LedgerEntry.order_id == settlement.order_id)
+        ).all()
+        now_iso = utc_now_iso()
+        for entry in disputed_entries:
+            st = entry.status_record
+            if st.status == "DISPUTED":
+                st.status = "CONFIRMED"
+                st.confirmed_by_jeweller = True
+                st.confirmed_by_karigar = True
+                st.updated_at = now_iso
 
     db.commit()
     db.refresh(settlement)

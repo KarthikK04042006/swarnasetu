@@ -24,6 +24,60 @@ def test_seed_creates_expected_demo_data(client):
     assert len(disputed) == 1
     assert disputed[0]["order_id"] == "ord-024"
 
+    pending_issues = [
+        e
+        for e in ledger
+        if e["type"] == "ISSUE" and e["status"] == "PENDING" and e["created_by"] == "jeweller"
+    ]
+    assert len(pending_issues) >= 2
+    assert {e["karigar_id"] for e in pending_issues} >= {"kar-1", "kar-2"}
+    assert all(
+        e["confirmed_by_jeweller"] is True and e["confirmed_by_karigar"] is False
+        for e in pending_issues
+    )
+
+
+def test_create_order_creates_pending_issue_ledger_entry(client):
+    test_client, _ = client
+
+    order_resp = test_client.post(
+        "/api/orders",
+        json={
+            "karigar_id": "kar-1",
+            "customer_label": "Cust-PendingTest",
+            "item": "Chain",
+            "due_date": "2026-12-30",
+            "issued_weight_mg": 32000,
+        },
+    )
+    assert order_resp.status_code == 201
+    order = order_resp.json()
+    assert set(order.keys()) == {
+        "id",
+        "jeweller_id",
+        "karigar_id",
+        "customer_label",
+        "item",
+        "due_date",
+        "status",
+        "issued_weight_mg",
+    }
+
+    entries = test_client.get("/api/ledger", params={"order_id": order["id"]}).json()
+    assert len(entries) == 1
+    issue = entries[0]
+    assert issue["type"] == "ISSUE"
+    assert issue["gold_weight_mg"] == 32000
+    assert issue["status"] == "PENDING"
+    assert issue["created_by"] == "jeweller"
+    assert issue["confirmed_by_jeweller"] is True
+    assert issue["confirmed_by_karigar"] is False
+    assert issue["is_simulated"] is True
+    assert test_client.get("/api/ledger/verify").json() == {
+        "valid": True,
+        "broken_at_entry_id": None,
+    }
+
 
 def test_ledger_verify_and_tamper_detection(client):
     test_client, db_file = client

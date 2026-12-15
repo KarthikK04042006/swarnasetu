@@ -174,6 +174,25 @@ def create_order(payload: OrderCreate, db: Session = Depends(get_db)) -> Order:
         is_simulated=True,
     )
     db.add(order)
+    db.flush()
+
+    append_ledger_entry(
+        db,
+        order_id=order.id,
+        karigar_id=payload.karigar_id,
+        jeweller_id=jeweller.id,
+        entry_type="ISSUE",
+        gold_weight_mg=payload.issued_weight_mg,
+        amount_inr=None,
+        purity="22K",
+        note=f"Initial gold issued for {order.item} ({order.customer_label})",
+        created_by="jeweller",
+        confirmed_by_jeweller=True,
+        confirmed_by_karigar=False,
+        status="PENDING",
+        is_simulated=True,
+    )
+
     db.commit()
     db.refresh(order)
     return order
