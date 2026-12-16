@@ -4,7 +4,7 @@
 
 Team **gandadagudi** | Tech4Bharat: GAVS Hackathon 2026 | Theme: Jeweltech | Problem 2.2: *Gold given to karigars for job-work is tracked on trust, and disputes follow*
 
-> **Status:** Working prototype in progress. Backend and frontend are built and pushed; end-to-end integration testing is under way. All data in the demo is **simulated** and labelled as such. Items under "Not yet done" below are planned, not implemented.
+> **Status:** End-to-end prototype built and verified against **simulated** demo data (`"is_simulated": true`). The React frontend is integrated with the live FastAPI backend (dual-confirmed SHA-256 hash-chained ledger, Kannada/Hindi/English voice-parse draft + readback flow, statistical wastage anomaly detection vs. fixed-rule baseline, delivery-risk scoring, dual-approval dispute reconciliation, and consent-gated portable trust record). Live browser Web Speech recognition depends on browser/connectivity (demo phrases and typed fallback are provided), and real-world field validation with jewellers and karigars is planned next.
 
 ---
 
@@ -49,31 +49,29 @@ Data and models  Per-karigar baselines | Rule-based comparison | Sample job-work
 - **Models:** statistical anomaly detection and a gradient-boosted delivery-risk model, each compared against a simple rule-based baseline so the value of the AI is measurable.
 - **Agents:** orchestrated with Lyzr or a similar framework.
 
-## What is built
+## What is built and verified
 
 **Backend** (`/backend`, Python, FastAPI, SQLite, scikit-learn)
-- Append-only, SHA-256 hash-chained ledger with tamper-check endpoint, and dual-confirmation workflow (entries become CONFIRMED only when both parties confirm; disputes supported)
-- Demo seed: 1 jeweller, 5 karigars (Kannada, Hindi, English), 30 orders, 6 months of simulated history
-- Wastage anomaly agent (Isolation Forest and z-score, shown next to a fixed-threshold rule baseline)
-- Delivery-risk agent (logistic model with readable reasons)
-- Dispute-reconciliation agent (deterministic diff and proposed adjustment; settles only when both approve)
-- Voice-parse endpoint (rule-based parser for Kannada, Hindi and English transcripts; optional LLM path when an API key is set)
-- Trust record with consent control
-- 9 automated tests passing (in-process)
+- Append-only, SHA-256 hash-chained ledger with tamper-check endpoint (`GET /api/ledger/verify`), and dual-confirmation workflow (entries become `CONFIRMED` only when both parties confirm; disputes supported; `POST /api/orders` automatically creates the initial `PENDING` `ISSUE` entry)
+- Demo seed: 1 jeweller, 5 karigars (Kannada, Hindi, English), 30 orders, 6 months of simulated history (`is_simulated: true`)
+- Wastage anomaly agent (Isolation Forest and z-score, shown next to a fixed-threshold rule baseline; excludes orders with disputed or pending returns)
+- Delivery-risk agent (logistic regression model with readable reasons)
+- Dispute-reconciliation agent (deterministic diff and proposed adjustment; settles only when both approve and marks underlying disputed entries `CONFIRMED` in the separate status table without altering hashed content)
+- Voice-parse endpoint (rule-based parser for Kannada, Hindi and English transcripts with localized readback; optional Anthropic LLM path when `ANTHROPIC_API_KEY` is set)
+- Trust record with consent control (`share_consent` gating)
+- 11 automated `pytest` tests and live HTTP checks passing
 
 **Frontend** (`/frontend`, React, Vite, TypeScript, Tailwind)
 - Mobile-first karigar app in English, Hindi and Kannada: orders, voice entry with demo phrases and typed fallback, confirm/dispute pending entries, personal ledger and trust record with consent toggle
 - Jeweller dashboard: summary cards, delivery-risk table, wastage signal panel, ledger with integrity check, dispute reconciliation with two-party approval, order creation
-- Runs on a built-in mock API or against the real backend
-- Production build and lint pass
+- End-to-end verified against the live backend (`VITE_USE_MOCK=false`), with verification screenshots in `frontend/docs-screenshots/`
 
-## Not yet done
+## Caveats and planned next steps
 
-- End-to-end testing of frontend against the live backend
-- Live microphone recognition in Kannada and Hindi (browser-dependent; not yet tested). Demo phrases and typed input are provided.
-- Audio is not sent to the server; the voice endpoint takes a text transcript
-- Models are trained and tested only on simulated data
-- Field validation with real jewellers and karigars
+- All seeded and demo records are **simulated** (`is_simulated: true`), and ML models are trained and evaluated only on simulated data
+- Live browser Web Speech recognition in Kannada, Hindi and English depends on browser support and connectivity (demo phrases and typed input fallback are provided)
+- Audio bytes are not sent to the server; `POST /api/voice/parse` takes a text transcript
+- Real-world field validation with jewellers and karigars is planned next
 
 ## Run locally
 
