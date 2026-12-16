@@ -8,7 +8,11 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_DB_PATH = BACKEND_DIR / "swarnasetu.db"
+DEFAULT_DB_PATH = (
+    Path("/tmp/swarnasetu.db")
+    if os.getenv("VERCEL")
+    else BACKEND_DIR / "swarnasetu.db"
+)
 DATABASE_URL = os.getenv(
     "SWARNASETU_DATABASE_URL",
     f"sqlite:///{DEFAULT_DB_PATH.as_posix()}",

@@ -2,6 +2,7 @@
 
 from contextlib import asynccontextmanager
 import os
+import threading
 import uuid
 from typing import Optional
 
@@ -50,17 +51,33 @@ from app.trust_service import get_trust_record, update_share_consent
 from app.voice_parser import parse_voice_transcript
 
 
+_db_lock = threading.Lock()
+_db_ready = False
+
+
+def ensure_db_initialized() -> None:
+    """Create tables, append-only triggers, and seed simulated demo data if empty."""
+    global _db_ready
+    if _db_ready:
+        return
+    with _db_lock:
+        if _db_ready:
+            return
+        Base.metadata.create_all(bind=engine)
+        install_append_only_triggers(engine)
+        if os.getenv("SWARNASETU_AUTO_SEED", "true").lower() == "true":
+            db = SessionLocal()
+            try:
+                if db.scalar(select(Jeweller).limit(1)) is None:
+                    seed_database(db)
+            finally:
+                db.close()
+        _db_ready = True
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    install_append_only_triggers(engine)
-    if os.getenv("SWARNASETU_AUTO_SEED", "true").lower() == "true":
-        db = SessionLocal()
-        try:
-            if db.scalar(select(Jeweller).limit(1)) is None:
-                seed_database(db)
-        finally:
-            db.close()
+    ensure_db_initialized()
     yield
 
 
@@ -71,6 +88,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def _ensure_db_middleware(request: Request, call_next):
+    ensure_db_initialized()
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -79,6 +103,7 @@ app.add_middleware(
         "http://localhost:5174",
         "http://127.0.0.1:5174",
     ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
