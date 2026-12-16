@@ -39,17 +39,21 @@ export function JewellerDisputeSection({
     ledger.filter((e) => e.status === 'DISPUTED').map((e) => e.order_id),
   );
 
+  const [settlement, setSettlement] = useState<DisputeReconcileResponse | null>(null);
+
   const effectiveOrderId =
     selectedOrderId ||
+    settlement?.order_id ||
     orders.find((o) => disputedOrderIds.has(o.id))?.id ||
     orders[0]?.id ||
     '';
 
-  const [settlement, setSettlement] = useState<DisputeReconcileResponse | null>(null);
-
   const reconcileMutation = useMutation({
     mutationFn: (orderId: string) => api.reconcileDispute({ order_id: orderId }),
-    onSuccess: (res) => setSettlement(res),
+    onSuccess: (res) => {
+      onSelectOrderId(res.order_id);
+      setSettlement(res);
+    },
   });
 
   const approveMutation = useMutation({

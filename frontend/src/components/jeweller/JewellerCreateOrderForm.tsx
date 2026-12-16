@@ -25,25 +25,14 @@ export function JewellerCreateOrderForm({
   const effectiveKarigarId = karigarId || karigars[0]?.id || '';
 
   const createMutation = useMutation({
-    mutationFn: async () => {
-      const order = await api.createOrder({
+    mutationFn: () =>
+      api.createOrder({
         karigar_id: effectiveKarigarId,
         customer_label: customerLabel.trim(),
         item: item.trim(),
         due_date: dueDate,
         issued_weight_mg: gramsToMg(issuedGrams),
-      });
-      await api.createLedgerEntry({
-        order_id: order.id,
-        karigar_id: order.karigar_id,
-        type: 'ISSUE',
-        gold_weight_mg: order.issued_weight_mg,
-        purity: '22K',
-        note: `Initial 22K gold issue for ${order.customer_label} (${order.item})`,
-        created_by: 'jeweller',
-      });
-      return order;
-    },
+      }),
     onSuccess: (created) => {
       setCreatedMsg(
         `Order ${created.id} (${created.customer_label}) created and ${(created.issued_weight_mg / 1000).toFixed(3)} g ISSUE entry posted as Pending for karigar sign-off.`,
